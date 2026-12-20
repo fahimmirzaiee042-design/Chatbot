@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101827" />
+    <meta name="description" content="A focused AI study and coding assistant powered by Gemini." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/global.css" />
+    <link rel="stylesheet" href="/markdown.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+    <script defer src="/app.js"></script>
+    <title>Clarity — AI Study Partner</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Clarity home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3.5 18.9 12l8.6 4-8.6 3.1L16 28.5l-3.1-9.4L4.5 16l8.4-4L16 3.5Z" fill="currentColor" />
+              <circle cx="24.8" cy="7.2" r="2.1" fill="#8FE6D3" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>clarity</strong>
+            <small>AI STUDY PARTNER</small>
+          </span>
+        </a>
+
+        <div class="topbar-actions">
+          <div class="memory-indicator <%= databaseReady ? 'is-online' : 'is-offline' %>">
+            <span class="status-dot"></span>
+            <span><%= databaseReady ? 'Memory on' : 'Memory offline' %></span>
+          </div>
+          <button class="clear-button" id="clearChatButton" type="button" <%= chats.length === 0 || !databaseReady ? 'disabled' : '' %>>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M8 5.5V3.8h4v1.7m-6.8 0 .7 10.1c.1.8.7 1.4 1.5 1.4h5.2c.8 0 1.4-.6 1.5-1.4l.7-10.1M8.1 8.2v5.9m3.8-5.9v5.9" /></svg>
+            Clear chat
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="intro-section">
+          <div class="eyebrow"><span class="eyebrow-line"></span> YOUR SPACE TO LEARN AND CREATE</div>
+          <h1>Good ideas start with<br /><span>a good question.</span></h1>
+          <p class="intro-copy">Think through a problem, learn something new, or build your next idea. I’m here to help you make sense of it.</p>
+          <div class="feature-pills">
+            <span><span class="pill-icon">✦</span> Study &amp; coding assistant</span>
+            <span><span class="pill-icon">↺</span> Remembers this conversation</span>
+          </div>
+        </section>
+
+        <% if (pageError) { %>
+          <div class="notice notice-error" role="alert">
+            <span class="notice-icon">!</span>
+            <div>
+              <strong>Connection needs attention</strong>
+              <p><%= pageError %></p>
+            </div>
+          </div>
+        <% } %>
+
+        <section class="conversation-panel" aria-label="Chat conversation">
+          <div class="conversation-heading">
+            <div>
+              <span class="section-kicker">WORKSPACE</span>
+              <h2>Your conversation</h2>
+            </div>
+            <span class="turn-count" id="turnCount"><%= chats.length %> <%= chats.length === 1 ? 'message' : 'messages' %></span>
+          </div>
+
+          <div class="chat-list" id="chatList" aria-live="polite" aria-relevant="additions text">
+            <% if (chats.length === 0) { %>
+              <div class="empty-state" id="emptyState">
+                <div class="empty-symbol" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none"><path d="M24 5 28.5 19.5 43 24l-14.5 4.5L24 43l-4.5-14.5L5 24l14.5-4.5L24 5Z" stroke="currentColor" stroke-width="1.6"/><path d="m36.5 5 .9 2.6L40 8.5l-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z" fill="currentColor"/></svg>
+                </div>
+                <h3>What would you like to figure out?</h3>
+                <p>Choose a starting point or write your own question below.</p>
+                <div class="suggestion-grid">
+                  <button type="button" class="suggestion-card" data-prompt="Explain recursion with a simple example.">
+                    <span class="suggestion-icon violet">⌘</span>
+                    <span><strong>Understand a concept</strong><small>Explain recursion with an example</small></span>
+                    <span class="suggestion-arrow">↗</span>
+                  </button>
+                  <button type="button" class="suggestion-card" data-prompt="Help me debug my JavaScript code step by step.">
+                    <span class="suggestion-icon mint">&lt;/&gt;</span>
+                    <span><strong>Work through code</strong><small>Debug a JavaScript problem</small></span>
+                    <span class="suggestion-arrow">↗</span>
+                  </button>
+                  <button type="button" class="suggestion-card" data-prompt="Teach me database normalization from 1NF to 3NF.">
+                    <span class="suggestion-icon amber">▤</span>
+                    <span><strong>Prepare for class</strong><small>Learn database normalization</small></span>
+                    <span class="suggestion-arrow">↗</span>
+                  </button>
+                </div>
+              </div>
+            <% } else { %>
+              <% chats.forEach((chat) => { %>
+                <article class="chat-turn">
+                  <div class="message-row user-row">
+                    <div class="message-content-wrap">
+                      <div class="message-meta"><span>You</span><time><%= new Date(chat.createdAt).toLocaleString() %></time></div>
+                      <div class="user-message"><%= chat.user_prompt %></div>
+                    </div>
+                    <div class="avatar user-avatar" aria-hidden="true">Y</div>
+                  </div>
+                  <div class="message-row assistant-row">
+                    <div class="avatar assistant-avatar" aria-hidden="true">✦</div>
+                    <div class="message-content-wrap">
+                      <div class="message-meta"><span>Clarity</span><span class="model-used"><%= chat.model || 'Gemini' %></span></div>
+                      <div class="assistant-message markdown-body"><%= chat.ai_response %></div>
+                    </div>
+                  </div>
+                </article>
+              <% }) %>
+            <% } %>
+          </div>
+        </section>
+
+        <section class="composer-section" aria-label="Write a message">
+          <form class="prompt-form" id="promptForm" action="/new" method="post">
+            <div class="composer-toolbar">
+              <label class="model-label" for="modelSelect">
+                <span class="model-gemini-icon">✦</span>
+                <span>MODEL</span>
+              </label>
+              <select id="modelSelect" name="model" aria-label="Choose a Gemini model" <%= !databaseReady ? 'disabled' : '' %>>
+                <% models.forEach((model) => { %>
+                  <option value="<%= model.id %>" <%= selectedModel === model.id ? 'selected' : '' %>><%= model.name %> — <%= model.description %></option>
+                <% }) %>
+              </select>
+              <span class="secure-note"><span>●</span> Gemini powered</span>
+            </div>
+            <div class="composer-input-row">
+              <textarea
+                id="promptInput"
+                name="prompt"
+                rows="1"
+                maxlength="6000"
+                placeholder="Ask a question, share an idea, or paste your code..."
+                aria-label="Your message"
+                required
+                <%= !databaseReady ? 'disabled' : '' %>
+              ></textarea>
+              <button class="send-button" id="sendButton" type="submit" aria-label="Send message" <%= !databaseReady ? 'disabled' : '' %>>
+                <span class="send-label">Send</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.2 17 3l-4.8 14-2.1-5.1L3 9.2Z"/><path d="m10.1 11.9 3.4-3.4"/></svg>
+              </button>
+            </div>
+            <div class="composer-footer">
+              <span>Press <kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for a new line</span>
+              <span id="characterCount">0 / 6000</span>
+            </div>
+          </form>
+          <p class="disclaimer">Clarity can make mistakes. Review important information before relying on it.</p>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>CLARITY <span class="footer-divider">/</span> BUILT FOR BETTER QUESTIONS</span>
+        <span>Powered by Gemini and the Vercel AI SDK</span>
+      </footer>
+    </div>
+  </body>
+</html>

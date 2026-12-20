@@ -1,0 +1,32 @@
+{
+  "name": "chat-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Gemini-powered AI study and coding assistant with conversation memory.",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "check": "node --check index.js && node --check public/app.js"
+  },
+  "keywords": [
+    "chatbot",
+    "gemini",
+    "vercel-ai-sdk",
+    "express",
+    "mongoose"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.145",
+    "ai": "^7.1.14",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.6"
+  }
+}
